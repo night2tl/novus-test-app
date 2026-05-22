@@ -298,5 +298,25 @@ const messages = [
       <Footer />
     </div>
     <Scripts path={path} />
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Pendo Track Event: email_bulk_action
+        const bulkButtons = document.querySelectorAll(".d-flex.align-items-center.px-3.py-2 .btn-group .btn");
+        bulkButtons.forEach((btn) => {
+          const title = btn.getAttribute("title");
+          if (["Archive", "Mark as spam", "Delete"].includes(title)) {
+            btn.addEventListener("click", () => {
+              if (typeof pendo !== "undefined") {
+                const checkboxes = document.querySelectorAll('.list-group-item .form-check-input:checked');
+                pendo.track("email_bulk_action", {
+                  actionType: title.toLowerCase(),
+                  selectedCount: checkboxes.length
+                });
+              }
+            });
+          }
+        });
+      });
+    </script>
   </body>
 </html>

@@ -248,5 +248,44 @@ const page = "pricing";
       <Footer />
     </div>
     <Scripts path={path} />
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        const billingPeriod = () =>
+          document.getElementById("billing-yearly")?.checked ? "yearly" : "monthly";
+
+        // Pendo Track Event: free_trial_started
+        const proBtn = document.querySelector(".border-primary .btn-primary");
+        if (proBtn) {
+          proBtn.addEventListener("click", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("free_trial_started", {
+                planName: "Pro",
+                planPrice: "$29",
+                billingPeriod: billingPeriod()
+              });
+            }
+          });
+        }
+
+        // Pendo Track Event: enterprise_contact_sales
+        const enterpriseCards = document.querySelectorAll(".card.h-100");
+        enterpriseCards.forEach((card) => {
+          const heading = card.querySelector("h5");
+          if (heading && heading.textContent.trim() === "Enterprise") {
+            const btn = card.querySelector(".btn-outline-primary");
+            if (btn) {
+              btn.addEventListener("click", () => {
+                if (typeof pendo !== "undefined") {
+                  pendo.track("enterprise_contact_sales", {
+                    planName: "Enterprise",
+                    billingPeriod: billingPeriod()
+                  });
+                }
+              });
+            }
+          }
+        });
+      });
+    </script>
   </body>
 </html>

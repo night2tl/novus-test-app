@@ -123,5 +123,75 @@ const page = "compose";
       <Footer />
     </div>
     <Scripts path={path} />
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        const footer = document.querySelector(".card-footer");
+        if (!footer) return;
+        const buttons = footer.querySelectorAll("button");
+
+        // Helper to read form field values
+        const getFormData = () => ({
+          hasRecipientCc: !!document.getElementById("mail-cc")?.value.trim(),
+          hasRecipientBcc: !!document.getElementById("mail-bcc")?.value.trim(),
+          hasAttachments: (document.getElementById("mail-attach")?.files?.length || 0) > 0,
+          subjectLength: (document.getElementById("mail-subject")?.value || "").length,
+          bodyLength: (document.getElementById("mail-body")?.value || "").length,
+          attachmentCount: document.getElementById("mail-attach")?.files?.length || 0,
+          hasRecipient: !!document.getElementById("mail-to")?.value.trim(),
+          hasSubject: !!document.getElementById("mail-subject")?.value.trim(),
+          hasBody: !!document.getElementById("mail-body")?.value.trim()
+        });
+
+        buttons.forEach((btn) => {
+          const text = btn.textContent.trim();
+
+          if (text.includes("Send")) {
+            // Pendo Track Event: email_composed
+            btn.addEventListener("click", () => {
+              if (typeof pendo !== "undefined") {
+                const data = getFormData();
+                pendo.track("email_composed", {
+                  hasRecipientCc: data.hasRecipientCc,
+                  hasRecipientBcc: data.hasRecipientBcc,
+                  hasAttachments: data.hasAttachments,
+                  subjectLength: data.subjectLength,
+                  bodyLength: data.bodyLength,
+                  attachmentCount: data.attachmentCount
+                });
+              }
+            });
+          }
+
+          if (text.includes("Save draft")) {
+            // Pendo Track Event: email_draft_saved
+            btn.addEventListener("click", () => {
+              if (typeof pendo !== "undefined") {
+                const data = getFormData();
+                pendo.track("email_draft_saved", {
+                  hasRecipient: data.hasRecipient,
+                  hasSubject: data.hasSubject,
+                  hasBody: data.hasBody,
+                  hasAttachments: data.hasAttachments
+                });
+              }
+            });
+          }
+
+          if (text.includes("Discard")) {
+            // Pendo Track Event: email_discarded
+            btn.addEventListener("click", () => {
+              if (typeof pendo !== "undefined") {
+                const data = getFormData();
+                pendo.track("email_discarded", {
+                  hadRecipient: data.hasRecipient,
+                  hadSubject: data.hasSubject,
+                  hadBody: data.hasBody
+                });
+              }
+            });
+          }
+        });
+      });
+    </script>
   </body>
 </html>

@@ -357,7 +357,35 @@ const messages: Message[] = [
           list.append(wrap);
           input.value = "";
           list.scrollTop = list.scrollHeight;
+
+          // Pendo Track Event: chat_message_sent
+          if (typeof pendo !== "undefined") {
+            const recipientEl = document.querySelector(".chat-header .fw-semibold");
+            pendo.track("chat_message_sent", {
+              messageLength: text.length,
+              recipientName: recipientEl ? recipientEl.textContent.trim() : "",
+              timestamp: new Date().toISOString()
+            });
+          }
         });
+
+        // Pendo Track Event: contact_search_executed
+        const searchInput = document.querySelector('.chat-contacts input[type="search"]');
+        if (searchInput) {
+          let searchTimeout;
+          searchInput.addEventListener("input", (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value.trim();
+            if (!query) return;
+            searchTimeout = setTimeout(() => {
+              if (typeof pendo !== "undefined") {
+                pendo.track("contact_search_executed", {
+                  searchQuery: query.substring(0, 100)
+                });
+              }
+            }, 500);
+          });
+        }
       });
     </script>
   </body>

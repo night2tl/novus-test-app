@@ -341,5 +341,113 @@ const page = "settings";
       <Footer />
     </div>
     <Scripts path={path} />
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Pendo Track Event: account_settings_updated
+        const accountForm = document.querySelector("#account form");
+        if (accountForm) {
+          accountForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (typeof pendo !== "undefined") {
+              pendo.track("account_settings_updated", {
+                fullName: document.getElementById("settings-name")?.value || "",
+                timezone: document.getElementById("settings-tz")?.value || "",
+                language: document.getElementById("settings-lang")?.value || ""
+              });
+            }
+          });
+        }
+
+        // Pendo Track Event: notification_preferences_saved
+        const notifSaveBtn = document.querySelector("#notifications .btn-primary");
+        if (notifSaveBtn) {
+          notifSaveBtn.addEventListener("click", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("notification_preferences_saved", {
+                productUpdatesEnabled: !!document.getElementById("notif-0")?.checked,
+                securityAlertsEnabled: !!document.getElementById("notif-1")?.checked,
+                weeklyDigestEnabled: !!document.getElementById("notif-2")?.checked,
+                mentionsEnabled: !!document.getElementById("notif-3")?.checked
+              });
+            }
+          });
+        }
+
+        // Pendo Track Event: password_changed
+        const pwdForm = document.querySelector("#security form");
+        if (pwdForm) {
+          pwdForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (typeof pendo !== "undefined") {
+              pendo.track("password_changed", {
+                success: true
+              });
+            }
+          });
+        }
+
+        // Pendo Track Event: two_factor_auth_enabled
+        const tfaBtn = document.querySelector("#security .card:last-child .btn-outline-primary");
+        if (tfaBtn) {
+          tfaBtn.addEventListener("click", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("two_factor_auth_enabled", {
+                method: "authenticator_app"
+              });
+            }
+          });
+        }
+
+        // Pendo Track Event: plan_change_initiated
+        const changePlanBtn = document.querySelector("#billing .btn-outline-primary");
+        if (changePlanBtn) {
+          changePlanBtn.addEventListener("click", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("plan_change_initiated", {
+                currentPlan: "Pro",
+                currentPrice: "$29",
+                billingPeriod: "monthly"
+              });
+            }
+          });
+        }
+
+        // Pendo Track Event: payment_method_update_initiated
+        const updatePaymentBtn = document.querySelector("#billing .btn-link");
+        if (updatePaymentBtn) {
+          updatePaymentBtn.addEventListener("click", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("payment_method_update_initiated", {
+                currentPaymentMethod: "Visa ending in 4242"
+              });
+            }
+          });
+        }
+
+        // Pendo Track Event: account_data_exported
+        const exportBtn = document.querySelector("#danger .btn-outline-secondary");
+        if (exportBtn) {
+          exportBtn.addEventListener("click", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("account_data_exported", {
+                exportFormat: "zip"
+              });
+            }
+          });
+        }
+
+        // Pendo Track Event: account_deleted
+        const deleteBtn = document.querySelector("#danger .btn-danger");
+        if (deleteBtn) {
+          deleteBtn.addEventListener("click", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("account_deleted", {
+                confirmationMethod: "button_click"
+              });
+            }
+          });
+        }
+      });
+    </script>
   </body>
 </html>
