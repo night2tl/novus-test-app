@@ -419,6 +419,75 @@ const renderTree = (nodes: FolderTree[]) => nodes;
           listView.classList.remove("d-none");
           gridView.classList.add("d-none");
         });
+
+        // File manager action buttons
+        const sidebarButtons = document.querySelectorAll(".col-lg-3 .d-grid button");
+        sidebarButtons.forEach((btn) => {
+          const text = btn.textContent.trim();
+
+          if (text.includes("Upload files")) {
+            // Pendo Track Event: file_uploaded
+            btn.addEventListener("click", () => {
+              if (typeof pendo !== "undefined") {
+                pendo.track("file_uploaded", {
+                  destinationFolder: "Design"
+                });
+              }
+            });
+          }
+
+          if (text.includes("New folder")) {
+            // Pendo Track Event: folder_created
+            btn.addEventListener("click", () => {
+              if (typeof pendo !== "undefined") {
+                pendo.track("folder_created", {
+                  parentFolder: "Design"
+                });
+              }
+            });
+          }
+        });
+
+        // Pendo Track Events for per-file actions (list view)
+        const actionButtons = document.querySelectorAll("#list-view .btn-group .btn");
+        actionButtons.forEach((btn) => {
+          const title = btn.getAttribute("title");
+          const row = btn.closest("tr");
+          const getFileName = () => {
+            const nameCell = row?.querySelector("td");
+            return nameCell ? nameCell.textContent.trim() : "";
+          };
+
+          if (title === "Download") {
+            btn.addEventListener("click", () => {
+              if (typeof pendo !== "undefined") {
+                pendo.track("file_downloaded", {
+                  fileName: getFileName()
+                });
+              }
+            });
+          }
+
+          if (title === "Share") {
+            btn.addEventListener("click", () => {
+              if (typeof pendo !== "undefined") {
+                pendo.track("file_shared", {
+                  fileName: getFileName()
+                });
+              }
+            });
+          }
+
+          if (title === "Delete") {
+            btn.addEventListener("click", () => {
+              if (typeof pendo !== "undefined") {
+                pendo.track("file_deleted", {
+                  fileName: getFileName()
+                });
+              }
+            });
+          }
+        });
       });
     </script>
   </body>

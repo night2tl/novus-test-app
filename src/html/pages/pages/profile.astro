@@ -399,5 +399,25 @@ const page = "profile";
       <Footer />
     </div>
     <Scripts path={path} />
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Pendo Track Event: profile_updated
+        const profileForm = document.querySelector("#settings form");
+        if (profileForm) {
+          profileForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (typeof pendo !== "undefined") {
+              pendo.track("profile_updated", {
+                hasFirstName: !!document.getElementById("profile-first")?.value.trim(),
+                hasLastName: !!document.getElementById("profile-last")?.value.trim(),
+                hasEmail: !!document.getElementById("profile-email")?.value.trim(),
+                hasRole: !!document.getElementById("profile-role")?.value.trim(),
+                hasBio: !!document.getElementById("profile-bio")?.value.trim()
+              });
+            }
+          });
+        }
+      });
+    </script>
   </body>
 </html>

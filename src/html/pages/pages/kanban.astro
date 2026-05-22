@@ -329,7 +329,21 @@ const lanes: { id: string; title: string; color: string; cards: Card[] }[] = [
             dragClass: "sortable-drag",
             onEnd: (evt) => {
               updateLaneCount(evt.from);
-              if (evt.from !== evt.to) updateLaneCount(evt.to);
+              if (evt.from !== evt.to) {
+                updateLaneCount(evt.to);
+
+                // Pendo Track Event: kanban_card_moved
+                if (typeof pendo !== "undefined") {
+                  const cardTitle = evt.item.querySelector(".fw-semibold");
+                  const srcLane = evt.from.closest(".kanban-lane");
+                  const destLane = evt.to.closest(".kanban-lane");
+                  pendo.track("kanban_card_moved", {
+                    sourceLane: srcLane ? srcLane.querySelector(".kanban-lane-header .h6")?.textContent.trim() : "",
+                    destinationLane: destLane ? destLane.querySelector(".kanban-lane-header .h6")?.textContent.trim() : "",
+                    cardTitle: cardTitle ? cardTitle.textContent.trim().substring(0, 100) : ""
+                  });
+                }
+              }
             }
           });
         });
@@ -355,6 +369,16 @@ const lanes: { id: string; title: string; color: string; cards: Card[] }[] = [
             `;
             lane.append(card);
             updateLaneCount(lane);
+
+            // Pendo Track Event: kanban_card_created
+            if (typeof pendo !== "undefined") {
+              const laneHeader = lane.closest(".kanban-lane");
+              pendo.track("kanban_card_created", {
+                cardTitle: title.substring(0, 100),
+                laneId: laneId,
+                laneName: laneHeader ? laneHeader.querySelector(".kanban-lane-header .h6")?.textContent.trim() : ""
+              });
+            }
           });
         });
       });

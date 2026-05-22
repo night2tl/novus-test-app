@@ -195,5 +195,38 @@ const sections = [
       <Footer />
     </div>
     <Scripts path={path} />
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        // Pendo Track Event: faq_searched
+        const faqSearch = document.querySelector('form[role="search"] input[type="search"]');
+        if (faqSearch) {
+          let searchTimeout;
+          faqSearch.addEventListener("input", (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value.trim();
+            if (!query) return;
+            searchTimeout = setTimeout(() => {
+              if (typeof pendo !== "undefined") {
+                pendo.track("faq_searched", {
+                  searchQuery: query.substring(0, 100)
+                });
+              }
+            }, 500);
+          });
+        }
+
+        // Pendo Track Event: support_contact_initiated
+        const supportLink = document.querySelector('a[href="mailto:support@example.com"]');
+        if (supportLink) {
+          supportLink.addEventListener("click", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("support_contact_initiated", {
+                source: "faq_page"
+              });
+            }
+          });
+        }
+      });
+    </script>
   </body>
 </html>

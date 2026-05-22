@@ -176,6 +176,15 @@ const page = "calendar";
           droppable: true,
           dayMaxEvents: 3,
           drop: (info) => {
+            // Pendo Track Event: calendar_event_scheduled_via_drag
+            if (typeof pendo !== "undefined") {
+              pendo.track("calendar_event_scheduled_via_drag", {
+                eventTitle: info.draggedEl.textContent.trim(),
+                eventColor: info.draggedEl.dataset.color || "",
+                targetDate: info.dateStr,
+                removedFromList: removeAfterDrop.checked
+              });
+            }
             if (removeAfterDrop.checked) {
               info.draggedEl.remove();
             }
@@ -188,10 +197,26 @@ const page = "calendar";
                 start: info.dateStr,
                 allDay: info.allDay
               });
+
+              // Pendo Track Event: calendar_event_created
+              if (typeof pendo !== "undefined") {
+                pendo.track("calendar_event_created", {
+                  eventTitle: title.substring(0, 100),
+                  eventDate: info.dateStr,
+                  isAllDay: info.allDay
+                });
+              }
             }
           },
           eventClick: (info) => {
             if (confirm(`Delete "${info.event.title}"?`)) {
+              // Pendo Track Event: calendar_event_deleted
+              if (typeof pendo !== "undefined") {
+                pendo.track("calendar_event_deleted", {
+                  eventTitle: info.event.title.substring(0, 100),
+                  eventDate: info.event.startStr
+                });
+              }
               info.event.remove();
             }
           },

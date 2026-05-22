@@ -184,13 +184,39 @@ const page = "data";
 
         document
           .getElementById("export-csv")
-          .addEventListener("click", () => table.download("csv", "users.csv"));
+          .addEventListener("click", () => {
+            // Pendo Track Event: data_exported_csv
+            if (typeof pendo !== "undefined") {
+              pendo.track("data_exported_csv", {
+                fileName: "users.csv",
+                rowCount: table.getDataCount()
+              });
+            }
+            table.download("csv", "users.csv");
+          });
         document
           .getElementById("export-json")
-          .addEventListener("click", () => table.download("json", "users.json"));
+          .addEventListener("click", () => {
+            // Pendo Track Event: data_exported_json
+            if (typeof pendo !== "undefined") {
+              pendo.track("data_exported_json", {
+                fileName: "users.json",
+                rowCount: table.getDataCount()
+              });
+            }
+            table.download("json", "users.json");
+          });
         document
           .getElementById("print-table")
-          .addEventListener("click", () => table.print(false, true));
+          .addEventListener("click", () => {
+            // Pendo Track Event: data_table_printed
+            if (typeof pendo !== "undefined") {
+              pendo.track("data_table_printed", {
+                rowCount: table.getDataCount()
+              });
+            }
+            table.print(false, true);
+          });
       });
     </script>
   </body>
