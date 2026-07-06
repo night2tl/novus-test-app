@@ -428,6 +428,25 @@ const page = "wizard";
         form.addEventListener("submit", (e) => {
           e.preventDefault();
           if (!validateStep(current)) return;
+
+          // Pendo Track Event: wizard_form_completed
+          if (typeof pendo !== "undefined") {
+            pendo.track("wizard_form_completed", {
+              hasEmail: !!document.getElementById("wz-email")?.value.trim(),
+              hasUsername: !!document.getElementById("wz-username")?.value.trim(),
+              firstName: document.getElementById("wz-first")?.value || "",
+              lastName: document.getElementById("wz-last")?.value || "",
+              company: document.getElementById("wz-company")?.value || "",
+              role: document.getElementById("wz-role")?.value || "",
+              notifProductUpdates: !!document.getElementById("wz-notif-product")?.checked,
+              notifSecurityAlerts: !!document.getElementById("wz-notif-security")?.checked,
+              notifMarketing: !!document.getElementById("wz-notif-marketing")?.checked,
+              digestFrequency: document.getElementById("wz-frequency")?.value || "",
+              termsAccepted: !!document.getElementById("wz-terms")?.checked,
+              totalSteps: steps.length
+            });
+          }
+
           alert("Wizard complete! Form would submit here.");
         });
 

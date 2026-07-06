@@ -94,6 +94,23 @@ const htmlPath = "..";
     <!-- /.login-box -->
 
     <Scripts path={path} />
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        const loginForm = document.querySelector(".login-card-body form");
+        if (loginForm) {
+          loginForm.addEventListener("submit", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("user_login_submitted", {
+                rememberMeChecked: !!document.getElementById("flexCheckDefault")?.checked,
+                hasEmail: !!loginForm.querySelector('input[type="email"]')?.value.trim(),
+                hasPassword: !!loginForm.querySelector('input[type="password"]')?.value.trim(),
+                loginVersion: "v1"
+              });
+            }
+          });
+        }
+      });
+    </script>
     <!--end::Script-->
   </body><!--end::Body-->
 </html>
