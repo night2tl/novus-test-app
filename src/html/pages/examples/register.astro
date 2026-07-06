@@ -97,6 +97,24 @@ const htmlPath = "..";
     <!-- /.register-box -->
 
     <Scripts path={path} />
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        const registerForm = document.querySelector(".register-card-body form");
+        if (registerForm) {
+          registerForm.addEventListener("submit", () => {
+            if (typeof pendo !== "undefined") {
+              pendo.track("user_registered", {
+                hasFullName: !!registerForm.querySelector('input[type="text"]')?.value.trim(),
+                hasEmail: !!registerForm.querySelector('input[type="email"]')?.value.trim(),
+                hasPassword: !!registerForm.querySelector('input[type="password"]')?.value.trim(),
+                termsAccepted: !!document.getElementById("flexCheckDefault")?.checked,
+                registrationVersion: "v1"
+              });
+            }
+          });
+        }
+      });
+    </script>
     <!--end::Script-->
   </body><!--end::Body-->
 </html>

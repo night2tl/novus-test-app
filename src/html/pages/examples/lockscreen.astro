@@ -65,5 +65,22 @@ const deploymentPath = depth === 0 ? './' : '../'.repeat(depth);
     </div>
 
     <Scripts />
+    <script is:inline>
+      document.addEventListener("DOMContentLoaded", () => {
+        const lockBtn = document.querySelector(".lockscreen-credentials .btn");
+        if (lockBtn) {
+          lockBtn.addEventListener("click", () => {
+            if (typeof pendo !== "undefined") {
+              const passwordInput = document.querySelector('.lockscreen-credentials input[type="password"]');
+              const userNameEl = document.querySelector(".lockscreen-name");
+              pendo.track("lockscreen_session_resumed", {
+                hasPassword: !!passwordInput?.value.trim(),
+                userName: userNameEl ? userNameEl.textContent.trim() : ""
+              });
+            }
+          });
+        }
+      });
+    </script>
   </body><!--end::Body-->
 </html>
